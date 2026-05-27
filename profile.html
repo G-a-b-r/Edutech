@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профил — EduTech AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <style>
+    .profile-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    .profile-header-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .profile-header-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 120px;
+      background: var(--gradient-primary);
+      opacity: 0.15;
+    }
+
+    .profile-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: var(--radius-full);
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 2rem;
+      color: white;
+      margin: 0 auto 1.5rem;
+      position: relative;
+      border: 4px solid var(--bg-card);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .profile-level-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: var(--gradient-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: white;
+      border: 3px solid var(--bg-card);
+    }
+
+    .profile-name {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .profile-title {
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .profile-meta {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .profile-meta-item {
+      text-align: center;
+    }
+
+    .profile-meta-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .profile-meta-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .profile-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .profile-section.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .profile-section h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .achievement-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .achievement {
+      text-align: center;
+      padding: 1rem 0.5rem;
+      background: var(--glass-bg);
+      border-radius: var(--radius-md);
+      transition: all var(--transition);
+    }
+
+    .achievement:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .achievement-icon {
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .achievement-title {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .achievement.locked {
+      opacity: 0.4;
+      filter: grayscale(1);
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+
+    .stat-row-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .stat-row-value {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .settings-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 768px) {
+      .profile-grid { grid-template-columns: 1fr; }
+      .profile-header-card { padding: 2rem 1.5rem; }
+      .profile-meta { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-brand">
+        <div class="logo-icon">E</div>
+        EduTech AI
+      </a>
+      <div class="navbar-links">
+        <a href="index.html"><i class="fas fa-home"></i> Начало</a>
+        <a href="dashboard.html"><i class="fas fa-th-large"></i> Табло</a>
+        <a href="tutor.html"><i class="fas fa-robot"></i> AI Учител</a>
+        <a href="courses.html"><i class="fas fa-book"></i> Курсове</a>
+        <a href="quizzes.html"><i class="fas fa-brain"></i> Тестове</a>
+        <a href="leaderboard.html"><i class="fas fa-trophy"></i> Класация</a>
+      </div>
+      <div class="navbar-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <i class="fas fa-moon"></i>
+        </button>
+        <a href="profile.html" class="avatar" id="userAvatar">U</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="page-header">
+      <h1 class="animate-fade-in">Моят <span class="gradient-text">Профил</span></h1>
+    </div>
+
+    <div class="profile-container">
+      <div class="profile-header-card animate-fade-in-up">
+        <div class="profile-header-bg"></div>
+        <div class="profile-avatar">
+          A
+          <div class="profile-level-badge">24</div>
+        </div>
+        <h2 class="profile-name">Alex Chen</h2>
+        <p class="profile-title">Full-Stack Разработчик • AI Ентусиаст</p>
+        <div class="profile-meta">
+          <div class="profile-meta-item">
+            <div class="profile-meta-value">3,200</div>
+            <div class="profile-meta-label">Общо XP</div>
+          </div>
+          <div class="profile-meta-item">
+            <div class="profile-meta-value">47</div>
+            <div class="profile-meta-label">Курсове</div>
+          </div>
+          <div class="profile-meta-item">
+            <div class="profile-meta-value">156</div>
+            <div class="profile-meta-label">Тестове</div>
+          </div>
+          <div class="profile-meta-item">
+            <div class="profile-meta-value">7</div>
+            <div class="profile-meta-label">Дни поред</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <div class="profile-section animate-fade-in-up stagger-1">
+          <h3><i class="fas fa-trophy" style="color:var(--warning);"></i> Постижения</h3>
+          <div class="achievement-grid">
+            <div class="achievement">
+              <div class="achievement-icon"><i class="fas fa-fire" style="color:var(--warning);"></i></div>
+              <div class="achievement-title">7 дни поред</div>
+            </div>
+            <div class="achievement">
+              <div class="achievement-icon"><i class="fas fa-rocket" style="color:var(--primary-light);"></i></div>
+              <div class="achievement-title">Бърз старт</div>
+            </div>
+            <div class="achievement">
+              <div class="achievement-icon"><i class="fas fa-brain" style="color:var(--secondary);"></i></div>
+              <div class="achievement-title">Мастер на тестове</div>
+            </div>
+            <div class="achievement">
+              <div class="achievement-icon"><i class="fas fa-star" style="color:var(--accent);"></i></div>
+              <div class="achievement-title">Топ 10</div>
+            </div>
+            <div class="achievement locked">
+              <div class="achievement-icon"><i class="fas fa-crown"></i></div>
+              <div class="achievement-title">Шампион</div>
+            </div>
+            <div class="achievement locked">
+              <div class="achievement-icon"><i class="fas fa-code"></i></div>
+              <div class="achievement-title">Код нинджа</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-section animate-fade-in-up stagger-2">
+          <h3><i class="fas fa-chart-simple" style="color:var(--secondary);"></i> Статистики</h3>
+          <div class="stat-row">
+            <span class="stat-row-label"><i class="fas fa-book"></i> Завършени уроци</span>
+            <span class="stat-row-value">143</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-row-label"><i class="fas fa-clock"></i> Часове учене</span>
+            <span class="stat-row-value">47h 32m</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-row-label"><i class="fas fa-check-circle"></i> Среден резултат</span>
+            <span class="stat-row-value" style="color:var(--success);">87%</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-row-label"><i class="fas fa-trophy"></i> Място в класацията</span>
+            <span class="stat-row-value" style="color:var(--warning);">#1</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-row-label"><i class="fas fa-star"></i> XP тази седмица</span>
+            <span class="stat-row-value">1,280</span>
+          </div>
+        </div>
+
+        <div class="profile-section animate-fade-in-up stagger-3">
+          <h3><i class="fas fa-graduation-cap" style="color:var(--accent);"></i> В момента уча</h3>
+          <div id="currentLearningList"></div>
+        </div>
+
+        <div class="profile-section animate-fade-in-up stagger-4">
+          <h3><i class="fas fa-gear" style="color:var(--text-secondary);"></i> Настройки на акаунта</h3>
+          <form class="settings-form">
+            <div class="form-group">
+              <label>Име</label>
+              <input type="text" value="Alex Chen">
+            </div>
+            <div class="form-group">
+              <label>Имейл</label>
+              <input type="email" value="alex@edutech.ai">
+            </div>
+            <div class="form-group">
+              <label>Биография</label>
+              <textarea rows="2">Full-stack разработчик, запален по AI и образованието.</textarea>
+            </div>
+            <div class="form-group">
+              <label>OpenAI API ключ <span style="color:var(--text-muted);font-weight:400;">(за AI учител и генерация на тестове)</span></label>
+              <div style="display:flex;gap:0.5rem;">
+                <input type="password" id="apiKeyInput" placeholder="sk-..." style="flex:1;">
+                <button type="button" class="btn btn-primary" id="saveApiKeyBtn" style="white-space:nowrap;">Запази</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary">Запази промените</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/profile.js"></script>
+  <script>
+    (function() {
+      const input = document.getElementById('apiKeyInput');
+      const btn = document.getElementById('saveApiKeyBtn');
+      if (input && btn) {
+        const saved = localStorage.getItem('edutech-openai-key');
+        if (saved) input.value = saved;
+        btn.addEventListener('click', () => {
+          const val = input.value.trim();
+          if (val) {
+            localStorage.setItem('edutech-openai-key', val);
+            if (window.App) App.toast('API ключът е запазен!', 'success');
+          } else {
+            localStorage.removeItem('edutech-openai-key');
+            if (window.App) App.toast('API ключът е премахнат.', 'info');
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

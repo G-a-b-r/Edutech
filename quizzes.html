@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тестове — EduTech AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <style>
+    .quiz-page { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+
+    .grade-selector { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-bottom: 2.5rem; }
+
+    .grade-btn { padding: 0.6rem 1.25rem; border-radius: var(--radius-full); font-size: 0.9rem; font-weight: 600; background: var(--glass-bg); border: 1px solid var(--border-color); color: var(--text-secondary); cursor: pointer; transition: all var(--transition); }
+
+    .grade-btn:hover { border-color: var(--primary); color: var(--text-primary); }
+
+    .grade-btn.active { background: var(--gradient-primary); color: white; border-color: transparent; box-shadow: 0 4px 15px rgba(108,92,231,0.3); }
+
+    .subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+
+    .subject-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; cursor: pointer; transition: all var(--transition); position: relative; overflow: hidden; }
+
+    .subject-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: var(--shadow-glow); }
+
+    .subject-card-glow { position: absolute; top: -50%; right: -50%; width: 100%; height: 100%; border-radius: 50%; filter: blur(60px); opacity: 0.08; transition: opacity var(--transition); }
+
+    .subject-card:hover .subject-card-glow { opacity: 0.2; }
+
+    .subject-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; }
+
+    .subject-icon { width: 48px; height: 48px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+
+    .subject-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.35rem; }
+
+    .subject-card p { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.5; }
+
+    .subject-meta { display: flex; align-items: center; gap: 1rem; font-size: 0.8rem; color: var(--text-muted); }
+
+    .subject-meta span { display: flex; align-items: center; gap: 0.35rem; }
+
+    .topic-select { width: 100%; padding: 0.6rem 1rem; background: var(--glass-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); color: var(--text-primary); font-size: 0.9rem; outline: none; cursor: pointer; margin-bottom: 1.25rem; transition: border-color var(--transition); }
+
+    .topic-select:focus { border-color: var(--primary); }
+
+    .topic-select option { background: var(--bg-card); color: var(--text-primary); }
+
+    .quiz-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 1rem; }
+
+    .quiz-modal.open { display: flex; }
+
+    .quiz-modal-content { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-xl); padding: 2rem; max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; animation: scaleIn 0.3s ease forwards; }
+
+    .quiz-modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+
+    .quiz-modal-header h2 { font-size: 1.3rem; }
+
+    .quiz-modal-close { width: 36px; height: 36px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: all var(--transition); }
+
+    .quiz-modal-close:hover { background: var(--glass-bg); color: var(--text-primary); }
+
+    .question-number { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem; }
+
+    .question-text { font-size: 1.15rem; font-weight: 600; margin-bottom: 1.5rem; line-height: 1.5; }
+
+    .quiz-options { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+
+    .quiz-option { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.25rem; background: var(--glass-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); cursor: pointer; transition: all var(--transition); font-size: 0.9rem; }
+
+    .quiz-option:hover { border-color: var(--primary); background: var(--bg-card-hover); }
+
+    .quiz-option.selected { border-color: var(--primary); background: rgba(108,92,231,0.15); }
+
+    .quiz-option.correct { border-color: var(--success); background: rgba(0,184,148,0.15); }
+
+    .quiz-option.wrong { border-color: var(--danger); background: rgba(225,112,85,0.15); }
+
+    .quiz-option .option-letter { width: 28px; height: 28px; border-radius: var(--radius-sm); background: var(--bg-card); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+
+    .quiz-option.selected .option-letter { background: var(--primary); color: white; }
+
+    .quiz-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+
+    .quiz-progress { display: flex; align-items: center; gap: 0.5rem; }
+
+    .quiz-progress-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-color); transition: all var(--transition); }
+
+    .quiz-progress-dot.active { background: var(--primary); transform: scale(1.3); }
+
+    .quiz-progress-dot.answered { background: var(--success); }
+
+    .quiz-result { text-align: center; padding: 2rem 0; }
+
+    .quiz-result-score { font-size: 4rem; font-weight: 900; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    .quiz-result-label { color: var(--text-secondary); margin: 0.5rem 0 1.5rem; }
+
+    .result-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 1.5rem; }
+
+    .result-stat { padding: 1rem; background: var(--glass-bg); border-radius: var(--radius-md); }
+
+    .result-stat-value { font-size: 1.5rem; font-weight: 700; }
+
+    .result-stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+
+    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--text-muted); }
+
+    .empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; }
+
+    .empty-state h3 { color: var(--text-secondary); margin-bottom: 0.5rem; }
+
+    .quiz-welcome { text-align: center; padding: 1.5rem 0; }
+
+    .quiz-welcome h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+
+    .quiz-welcome p { color: var(--text-secondary); margin-bottom: 0.5rem; }
+
+    .quiz-welcome .topic-badge { display: inline-block; background: rgba(108,92,231,0.15); color: var(--primary-light); padding: 0.3rem 1rem; border-radius: var(--radius-full); font-size: 0.85rem; margin-bottom: 1.5rem; }
+
+    .slide-in-right { animation: slideInRight 0.3s ease forwards; }
+    .slide-in-left { animation: slideInLeft 0.3s ease forwards; }
+    @keyframes slideInRight { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes slideInLeft { from { opacity:0; transform:translateX(-30px); } to { opacity:1; transform:translateX(0); } }
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .review-item { padding: 0.75rem 1rem; margin-bottom: 0.5rem; background: var(--glass-bg); border-radius: var(--radius-md); border-left: 3px solid var(--border-color); }
+    .review-item.review-correct { border-left-color: var(--success); }
+    .review-item.review-wrong { border-left-color: var(--danger); }
+    .review-q { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; }
+    .review-answers { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; }
+    .review-user-ans, .review-correct-ans { display: flex; align-items: center; gap: 0.4rem; }
+    .review-correct-ans { color: var(--success); }
+    @media (max-width: 480px) { .subjects-grid { grid-template-columns: 1fr; } .quiz-page { padding: 0 1rem 2rem; } .quiz-modal-content { padding: 1.5rem; } .quiz-result-score { font-size: 3rem; } .result-stats { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-brand">
+        <div class="logo-icon">E</div>
+        EduTech AI
+      </a>
+      <div class="navbar-links">
+        <a href="index.html"><i class="fas fa-home"></i> Начало</a>
+        <a href="dashboard.html"><i class="fas fa-th-large"></i> Табло</a>
+        <a href="tutor.html"><i class="fas fa-robot"></i> AI Учител</a>
+        <a href="courses.html"><i class="fas fa-book"></i> Курсове</a>
+        <a href="quizzes.html" class="active"><i class="fas fa-brain"></i> Тестове</a>
+        <a href="leaderboard.html"><i class="fas fa-trophy"></i> Класация</a>
+      </div>
+      <div class="navbar-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <i class="fas fa-moon"></i>
+        </button>
+        <a href="profile.html" class="avatar" id="userAvatar">U</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="page-header">
+      <h1 class="animate-fade-in">Интерактивни <span class="gradient-text">Тестове</span></h1>
+      <p class="animate-fade-in stagger-1">Избери си клас и предмет, за да тестваш знанията си.</p>
+    </div>
+
+    <div class="quiz-page">
+      <div class="grade-selector animate-fade-in" id="gradeSelector"></div>
+      <div class="subjects-grid animate-fade-in-up stagger-1" id="subjectsGrid"></div>
+    </div>
+  </div>
+
+  <div class="quiz-modal" id="quizModal">
+    <div class="quiz-modal-content">
+      <div class="quiz-modal-header">
+        <h2 id="quizModalTitle">Тест</h2>
+        <button class="quiz-modal-close" id="quizModalClose"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="quizContent">
+        <select class="topic-select" id="topicSelect">
+          <option>Избери тема...</option>
+        </select>
+        <div style="text-align:center;">
+          <button class="btn btn-primary" id="startQuizBtn">Започни теста <i class="fas fa-play"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/quizzes.js"></script>
+</body>
+</html>

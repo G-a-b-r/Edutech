@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EduTech AI - Бъдещето на AI-образованието. Персонализирани учебни пътеки, AI учител, интерактивни тестове и геймифицирано изживяване.">
+  <title>EduTech AI — Бъдещето на AI образованието</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <link rel="stylesheet" href="styles/landing.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-brand">
+        <div class="logo-icon">E</div>
+        EduTech AI
+      </a>
+      <div class="navbar-links">
+        <a href="index.html" class="active"><i class="fas fa-home"></i> Начало</a>
+        <a href="dashboard.html"><i class="fas fa-th-large"></i> Табло</a>
+        <a href="tutor.html"><i class="fas fa-robot"></i> AI Учител</a>
+        <a href="courses.html"><i class="fas fa-book"></i> Курсове</a>
+        <a href="quizzes.html"><i class="fas fa-brain"></i> Тестове</a>
+        <a href="leaderboard.html"><i class="fas fa-trophy"></i> Класация</a>
+      </div>
+      <div class="navbar-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <i class="fas fa-moon"></i>
+        </button>
+        <a href="dashboard.html" class="btn btn-primary" style="padding:0.5rem 1rem;font-size:0.85rem;">
+          Започни <i class="fas fa-arrow-right"></i>
+        </a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="hero-bg">
+        <div class="hero-gradient"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-particles" id="heroParticles"></div>
+      </div>
+      <div class="hero-content">
+        <div class="hero-badge animate-fade-in">
+          <span class="badge badge-accent"><i class="fas fa-sparkles"></i> Обучение с AI</span>
+        </div>
+        <h1 class="hero-title animate-fade-in stagger-1">
+          Бъдещето на<br>
+          <span class="gradient-text">AI Образованието</span>
+        </h1>
+        <p class="hero-subtitle animate-fade-in stagger-2">
+          Персонализирани учебни пътеки, задвижвани от изкуствен интелект.
+          Овладей всяка тема с личен AI учител, интерактивни тестове
+          и геймифицирано изживяване, което се адаптира към теб.
+        </p>
+        <div class="hero-actions animate-fade-in stagger-3">
+          <a href="dashboard.html" class="btn btn-primary btn-lg">
+            Започни безплатно <i class="fas fa-arrow-right"></i>
+          </a>
+          <a href="#features" class="btn btn-secondary btn-lg">
+            Разгледай <i class="fas fa-play"></i>
+          </a>
+        </div>
+        <div class="hero-stats animate-fade-in stagger-4">
+          <div class="hero-stat">
+            <span class="hero-stat-value">10K+</span>
+            <span class="hero-stat-label">Активни студенти</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">50K+</span>
+            <span class="hero-stat-label">AI урока</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">98%</span>
+            <span class="hero-stat-label">Доволни</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features-section" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="badge badge-primary"><i class="fas fa-star"></i> Мощни функции</span>
+          <h2>Всичко от което се нуждаеш, за да <span class="gradient-text">блестиш</span></h2>
+          <p>AI инструменти, създадени да ускорят твоето обучение.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card reveal stagger-1">
+            <div class="feature-icon" style="background:rgba(108,92,231,0.15);color:var(--primary-light);">
+              <i class="fas fa-robot"></i>
+            </div>
+            <h3>AI Учител</h3>
+            <p>Личен AI асистент, който се адаптира към твоя стил на учене, отговаря на въпроси в реално време и предоставя персонализирани обяснения.</p>
+          </div>
+          <div class="feature-card reveal stagger-2">
+            <div class="feature-icon" style="background:rgba(0,206,201,0.15);color:var(--secondary);">
+              <i class="fas fa-brain"></i>
+            </div>
+            <h3>Умни тестове</h3>
+            <p>Адаптивни тестове, които се развиват с твоето ниво. Всеки тест е уникално генериран, за да се фокусира върху твоите слаби места.</p>
+          </div>
+          <div class="feature-card reveal stagger-3">
+            <div class="feature-icon" style="background:rgba(253,121,168,0.15);color:var(--accent);">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <h3>Проследяване</h3>
+            <p>Детайлна аналитика и прозрения за твоето обучение. Следи напредъка си с красиви визуализации.</p>
+          </div>
+          <div class="feature-card reveal stagger-4">
+            <div class="feature-icon" style="background:rgba(253,203,110,0.15);color:var(--warning);">
+              <i class="fas fa-trophy"></i>
+            </div>
+            <h3>Геймификация</h3>
+            <p>Печели награди, изкачвай се в класацията и отключвай постижения. Ученето никога не е било толкова забавно.</p>
+          </div>
+          <div class="feature-card reveal stagger-5">
+            <div class="feature-icon" style="background:rgba(116,185,255,0.15);color:var(--info);">
+              <i class="fas fa-book-open"></i>
+            </div>
+            <h3>Учебни пътеки</h3>
+            <p>Курирани учебни програми, създадени от AI, които ще те отведат от начинаещ до експерт във всяка избрана тема.</p>
+          </div>
+          <div class="feature-card reveal stagger-6">
+            <div class="feature-icon" style="background:rgba(0,184,148,0.15);color:var(--success);">
+              <i class="fas fa-users"></i>
+            </div>
+            <h3>Общност</h3>
+            <p>Свържи се с други учащи, присъедини се към учебни групи и си сътрудничи по проекти в реално време.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-section">
+      <div class="container">
+        <div class="stats-showcase reveal">
+          <div class="stats-content">
+            <span class="badge badge-success"><i class="fas fa-rocket"></i> Нашето влияние</span>
+            <h2>Доверен от студенти <span class="gradient-text">по света</span></h2>
+            <p>Присъедини се към растяща общност от учащи, които трансформираха образованието си с AI.</p>
+            <div class="stats-list">
+              <div class="stats-list-item">
+                <i class="fas fa-check-circle" style="color:var(--success);"></i>
+                <span>Персонализирани AI учебни пътеки</span>
+              </div>
+              <div class="stats-list-item">
+                <i class="fas fa-check-circle" style="color:var(--success);"></i>
+                <span>Аналитика в реално време</span>
+              </div>
+              <div class="stats-list-item">
+                <i class="fas fa-check-circle" style="color:var(--success);"></i>
+                <span>24/7 достъп до AI учител</span>
+              </div>
+              <div class="stats-list-item">
+                <i class="fas fa-check-circle" style="color:var(--success);"></i>
+                <span>Интерактивни код предизвикателства</span>
+              </div>
+            </div>
+          </div>
+          <div class="stats-visual">
+            <div class="stats-card glass">
+              <div class="stats-card-header">
+                <span>Ръст в обучението</span>
+                <span class="badge badge-success">+28%</span>
+              </div>
+              <div class="stats-chart">
+                <div class="chart-bar" style="height:40%;animation-delay:0.1s;"></div>
+                <div class="chart-bar" style="height:55%;animation-delay:0.2s;"></div>
+                <div class="chart-bar" style="height:45%;animation-delay:0.3s;"></div>
+                <div class="chart-bar" style="height:70%;animation-delay:0.4s;"></div>
+                <div class="chart-bar" style="height:60%;animation-delay:0.5s;"></div>
+                <div class="chart-bar" style="height:85%;animation-delay:0.6s;"></div>
+                <div class="chart-bar" style="height:75%;animation-delay:0.7s;"></div>
+              </div>
+              <div class="stats-card-footer">
+                <span>Яну</span><span>Фев</span><span>Мар</span><span>Апр</span><span>Май</span><span>Юни</span><span>Юли</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-card glass reveal">
+          <div class="cta-glow"></div>
+          <h2>Готов ли си да трансформираш <span class="gradient-text">образованието</span> си?</h2>
+          <p>Присъедини се към хиляди студенти, които вече учат с AI. Започни своето пътуване днес.</p>
+          <div class="cta-actions">
+            <a href="dashboard.html" class="btn btn-primary btn-lg">
+              Започни безплатно <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="tutor.html" class="btn btn-secondary btn-lg">
+              Изпробвай AI Учител <i class="fas fa-robot"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="navbar-brand">
+            <div class="logo-icon">E</div>
+            EduTech AI
+          </div>
+          <p>Бъдещето на AI-образованието. Учи по-умно, не по-трудно.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="#" aria-label="Discord"><i class="fab fa-discord"></i></a>
+            <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+          </div>
+        </div>
+        <div class="footer-links">
+          <h4>Платформа</h4>
+          <a href="dashboard.html">Табло</a>
+          <a href="tutor.html">AI Учител</a>
+          <a href="quizzes.html">Тестове</a>
+          <a href="leaderboard.html">Класация</a>
+        </div>
+        <div class="footer-links">
+          <h4>Ресурси</h4>
+          <a href="#">Документация</a>
+          <a href="#">API референция</a>
+          <a href="#">Блог</a>
+          <a href="#">Общност</a>
+        </div>
+        <div class="footer-links">
+          <h4>Компания</h4>
+          <a href="#">За нас</a>
+          <a href="#">Кариери</a>
+          <a href="#">Поверителност</a>
+          <a href="#">Условия</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 EduTech AI. Всички права запазени. Създадено с <span class="gradient-text">&#9829;</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

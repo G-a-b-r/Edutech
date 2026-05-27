@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Класация — EduTech AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <style>
+    .leaderboard-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    .leaderboard-podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1rem;
+      padding: 2rem 0 3rem;
+    }
+
+    .podium-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all var(--transition);
+    }
+
+    .podium-item:hover {
+      transform: translateY(-5px);
+    }
+
+    .podium-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: white;
+      border: 3px solid var(--border-color);
+      position: relative;
+    }
+
+    .podium-item.gold .podium-avatar { border-color: #ffd700; box-shadow: 0 0 20px rgba(255,215,0,0.3); }
+    .podium-item.silver .podium-avatar { border-color: #c0c0c0; box-shadow: 0 0 20px rgba(192,192,192,0.3); }
+    .podium-item.bronze .podium-avatar { border-color: #cd7f32; box-shadow: 0 0 20px rgba(205,127,50,0.3); }
+
+    .podium-crown {
+      position: absolute;
+      top: -20px;
+      font-size: 1.5rem;
+    }
+
+    .podium-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .podium-score {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .podium-bar {
+      width: 80px;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: white;
+    }
+
+    .podium-item.gold .podium-bar { height: 120px; background: linear-gradient(180deg, #ffd700, #ff8c00); }
+    .podium-item.silver .podium-bar { height: 90px; background: linear-gradient(180deg, #e0e0e0, #a0a0a0); }
+    .podium-item.bronze .podium-bar { height: 60px; background: linear-gradient(180deg, #cd7f32, #8b4513); }
+
+    .leaderboard-table {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .leaderboard-header {
+      display: grid;
+      grid-template-columns: 60px 1fr 120px 100px;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .leaderboard-row {
+      display: grid;
+      grid-template-columns: 60px 1fr 120px 100px;
+      padding: 1rem 1.5rem;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      transition: all var(--transition);
+    }
+
+    .leaderboard-row:last-child { border-bottom: none; }
+    .leaderboard-row:hover { background: var(--glass-bg); }
+
+    .leaderboard-row.current-user {
+      background: rgba(108, 92, 231, 0.1);
+      border-left: 3px solid var(--primary);
+    }
+
+    .rank-number {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+    }
+
+    .rank-1 { color: #ffd700; }
+    .rank-2 { color: #c0c0c0; }
+    .rank-3 { color: #cd7f32; }
+
+    .rank-change {
+      font-size: 0.75rem;
+      margin-left: 0.25rem;
+    }
+
+    .rank-change.up { color: var(--success); }
+    .rank-change.down { color: var(--danger); }
+
+    .leaderboard-user {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .leaderboard-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .leaderboard-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .leaderboard-xp {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--warning);
+    }
+
+    .leaderboard-level {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .leaderboard-time {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    @media (max-width: 600px) {
+      .leaderboard-header, .leaderboard-row {
+        grid-template-columns: 40px 1fr 80px;
+      }
+      .leaderboard-time { display: none; }
+      .podium-bar { width: 60px; }
+      .podium-item.gold .podium-bar { height: 100px; }
+      .podium-item.silver .podium-bar { height: 75px; }
+      .podium-item.bronze .podium-bar { height: 50px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-brand">
+        <div class="logo-icon">E</div>
+        EduTech AI
+      </a>
+      <div class="navbar-links">
+        <a href="index.html"><i class="fas fa-home"></i> Начало</a>
+        <a href="dashboard.html"><i class="fas fa-th-large"></i> Табло</a>
+        <a href="tutor.html"><i class="fas fa-robot"></i> AI Учител</a>
+        <a href="courses.html"><i class="fas fa-book"></i> Курсове</a>
+        <a href="quizzes.html"><i class="fas fa-brain"></i> Тестове</a>
+        <a href="leaderboard.html" class="active"><i class="fas fa-trophy"></i> Класация</a>
+      </div>
+      <div class="navbar-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <i class="fas fa-moon"></i>
+        </button>
+        <a href="profile.html" class="avatar" id="userAvatar">U</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="page-header">
+      <h1 class="animate-fade-in"><span class="gradient-text">Класация</span></h1>
+      <p class="animate-fade-in stagger-1">Най-добрите учащи тази седмица. Учи, за да се изкачиш в класацията!</p>
+    </div>
+
+    <div class="leaderboard-container">
+      <div class="leaderboard-podium animate-fade-in-up">
+        <div class="podium-item silver animate-fade-in-up stagger-2">
+          <div class="podium-avatar" style="background:var(--gradient-cool);">S</div>
+          <div class="podium-name">Sarah</div>
+          <div class="podium-score">2,450 XP</div>
+          <div class="podium-bar">2</div>
+        </div>
+        <div class="podium-item gold animate-fade-in-up stagger-1">
+          <div class="podium-avatar" style="background:var(--gradient-primary);">
+            <span class="podium-crown"><i class="fas fa-crown"></i></span>
+            A
+          </div>
+          <div class="podium-name">Alex</div>
+          <div class="podium-score">3,200 XP</div>
+          <div class="podium-bar">1</div>
+        </div>
+        <div class="podium-item bronze animate-fade-in-up stagger-3">
+          <div class="podium-avatar" style="background:var(--gradient-warm);">M</div>
+          <div class="podium-name">Marcus</div>
+          <div class="podium-score">2,100 XP</div>
+          <div class="podium-bar">3</div>
+        </div>
+      </div>
+
+      <div class="leaderboard-table animate-fade-in-up stagger-4">
+        <div class="leaderboard-header">
+          <span>Място</span>
+          <span>Ученик</span>
+          <span>XP</span>
+          <span class="leaderboard-time">Време</span>
+        </div>
+
+        <div class="leaderboard-row current-user">
+          <span class="rank-number rank-1">1 <span class="rank-change up"><i class="fas fa-arrow-up"></i></span></span>
+          <div class="leaderboard-user">
+            <div class="leaderboard-avatar" style="background:var(--gradient-primary);">A</div>
+            <div>
+              <div class="leaderboard-name">Alex Chen</div>
+              <div class="leaderboard-level">Ниво 24</div>
+            </div>
+          </div>
+          <div class="leaderboard-xp">3,200 XP</div>
+          <div class="leaderboard-time">47h тази седмица</div>
+        </div>
+        <div class="leaderboard-row">
+          <span class="rank-number rank-2">2</span>
+          <div class="leaderboard-user">
+            <div class="leaderboard-avatar" style="background:var(--gradient-cool);">S</div>
+            <div>
+              <div class="leaderboard-name">Sarah Johnson</div>
+              <div class="leaderboard-level">Ниво 22</div>
+            </div>
+          </div>
+          <div class="leaderboard-xp">2,450 XP</div>
+          <div class="leaderboard-time">42h тази седмица</div>
+        </div>
+        <div class="leaderboard-row">
+          <span class="rank-number rank-3">3</span>
+          <div class="leaderboard-user">
+            <div class="leaderboard-avatar" style="background:var(--gradient-warm);">M</div>
+            <div>
+              <div class="leaderboard-name">Marcus Williams</div>
+              <div class="leaderboard-level">Ниво 21</div>
+            </div>
+          </div>
+          <div class="leaderboard-xp">2,100 XP</div>
+          <div class="leaderboard-time">38h тази седмица</div>
+        </div>
+
+        <div class="leaderboard-row">
+          <span class="rank-number">4 <span class="rank-change up"><i class="fas fa-arrow-up"></i></span></span>
+          <div class="leaderboard-user">
+            <div class="leaderboard-avatar" style="background:var(--gradient-accent);">E</div>
+            <div>
+              <div class="leaderboard-name">Emily Davis</div>
+              <div class="leaderboard-level">Ниво 19</div>
+            </div>
+          </div>
+          <div class="leaderboard-xp">1,890 XP</div>
+          <div class="leaderboard-time">35h тази седмица</div>
+        </div>
+
+        <div class="leaderboard-row">
+          <span class="rank-number">5 <span class="rank-change down"><i class="fas fa-arrow-down"></i></span></span>
+          <div class="leaderboard-user">
+            <div class="leaderboard-avatar" style="background:var(--gradient-cool);">J</div>
+            <div>
+              <div class="leaderboard-name">James Kim</div>
+              <div class="leaderboard-level">Ниво 18</div>
+            </div>
+          </div>
+          <div class="leaderboard-xp">1,750 XP</div>
+          <div class="leaderboard-time">32h тази седмица</div>
+        </div>
+
+        <div class="leaderboard-row">
+          <span class="rank-number">6</span>
+          <div class="leaderboard-user">
+            <div class="leaderboard-avatar" style="background:var(--gradient-warm);">L</div>
+            <div>
+              <div class="leaderboard-name">Lisa Zhang</div>
+              <div class="leaderboard-level">Ниво 17</div>
+            </div>
+          </div>
+          <div class="leaderboard-xp">1,620 XP</div>
+          <div class="leaderboard-time">30h тази седмица</div>
+        </div>
+
+        <div class="leaderboard-row">
+          <span class="rank-number">7 <span class="rank-change up"><i class="fas fa-arrow-up"></i></span></span>
+          <div class="leaderboard-user">
+            <div class="leaderboard-avatar" style="background:var(--gradient-primary);">D</div>
+            <div>
+              <div class="leaderboard-name">David Patel</div>
+              <div class="leaderboard-level">Ниво 16</div>
+            </div>
+          </div>
+          <div class="leaderboard-xp">1,480 XP</div>
+          <div class="leaderboard-time">28h тази седмица</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

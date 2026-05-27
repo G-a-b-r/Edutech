@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Курсове — EduTech AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/animations.css">
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <style>
+    .courses-page { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+
+    .course-stats-bar { display: flex; gap: 2.5rem; justify-content: center; margin-bottom: 2.5rem; flex-wrap: wrap; }
+    .course-stat { text-align: center; position: relative; padding: 0 1rem; }
+    .course-stat:not(:last-child)::after { content: ''; position: absolute; right: -1.25rem; top: 50%; transform: translateY(-50%); width: 1px; height: 40px; background: var(--border-color); }
+    .course-stat-value { font-size: 1.75rem; font-weight: 800; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.2; }
+    .course-stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+    .grade-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; margin: 1.5rem 0 2.5rem; }
+    .grade-tab {
+      padding: 0.5rem 1.1rem; border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 600;
+      background: var(--glass-bg); border: 1px solid var(--border-color); color: var(--text-secondary);
+      cursor: pointer; transition: all var(--transition); backdrop-filter: blur(10px);
+    }
+    .grade-tab:hover { border-color: var(--primary); color: var(--text-primary); }
+    .grade-tab.active { background: var(--gradient-primary); color: white; border-color: transparent; box-shadow: 0 4px 20px rgba(108,92,231,0.35); }
+
+    .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+
+    .course-card {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl); padding: 1.5rem;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative; overflow: hidden; cursor: default;
+      display: flex; flex-direction: column;
+    }
+    .course-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(160deg, var(--glass-bg) 0%, transparent 60%);
+      pointer-events: none; border-radius: inherit;
+    }
+    .course-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--gradient-primary); opacity: 0; transition: opacity 0.4s ease;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    }
+    .course-card:hover::after { opacity: 1; }
+    .course-card:hover { transform: translateY(-4px); border-color: rgba(108,92,231,0.25); box-shadow: 0 12px 48px rgba(108,92,231,0.12); }
+
+    .course-card .card-glow {
+      position: absolute; bottom: -40%; right: -30%; width: 120%; height: 100%;
+      border-radius: 50%; filter: blur(70px); opacity: 0;
+      transition: opacity 0.5s ease; pointer-events: none;
+    }
+    .course-card:hover .card-glow { opacity: 0.12; }
+
+    .course-card .card-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; position: relative; z-index: 1; }
+    .course-card .course-icon {
+      width: 48px; height: 48px; border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0; transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .course-card:hover .course-icon { transform: scale(1.08); box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+    .course-card .card-title-group { flex: 1; min-width: 0; }
+    .course-card h3 { font-size: 1.05rem; font-weight: 700; margin: 0; position: relative; z-index: 1; line-height: 1.3; }
+    .course-card .course-grade { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem; position: relative; z-index: 1; }
+
+    .enrolled-badge {
+      font-size: 0.65rem; padding: 0.2rem 0.65rem; border-radius: var(--radius-full);
+      background: rgba(0,184,148,0.12); color: var(--success); font-weight: 600;
+      border: 1px solid rgba(0,184,148,0.2); position: relative; z-index: 1;
+      display: inline-flex; align-items: center; gap: 0.25rem; white-space: nowrap;
+    }
+
+    .course-card .course-desc {
+      font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55;
+      margin-bottom: 1.25rem; position: relative; z-index: 1; flex: 1;
+    }
+
+    .course-card .course-actions { display: flex; gap: 0.5rem; position: relative; z-index: 1; margin-top: auto; }
+    .course-card .course-actions a,
+    .course-card .course-actions button {
+      border-radius: var(--radius-full); padding: 0.6rem 1rem; font-size: 0.82rem; font-weight: 600;
+      flex: 1; justify-content: center; display: inline-flex; align-items: center; gap: 0.4rem;
+      text-decoration: none; cursor: pointer;
+    }
+    .btn-enroll {
+      background: var(--gradient-primary); color: white; border: none;
+      box-shadow: 0 4px 15px rgba(108,92,231,0.25);
+      transition: all var(--transition);
+    }
+    .btn-enroll:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(108,92,231,0.35); }
+    .btn-unenroll {
+      background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color);
+      transition: all var(--transition);
+    }
+    .btn-unenroll:hover { background: rgba(255,71,87,0.08); border-color: rgba(255,71,87,0.3); color: var(--danger, #ff4757); }
+    .btn-test {
+      background: var(--glass-bg); color: var(--text-primary); border: 1px solid var(--border-color);
+      transition: all var(--transition); backdrop-filter: blur(10px);
+    }
+    .btn-test:hover { background: rgba(108,92,231,0.1); border-color: var(--primary); color: var(--primary-light); transform: translateY(-2px); }
+
+    .course-card .card-footer {
+      display: flex; align-items: center; gap: 1rem;
+      padding-top: 0.75rem; margin-top: 0.75rem;
+      border-top: 1px solid var(--border-color); font-size: 0.75rem; color: var(--text-muted);
+      position: relative; z-index: 1;
+    }
+    .card-footer span { display: flex; align-items: center; gap: 0.35rem; }
+
+    @media (max-width: 768px) {
+      .course-stats-bar { gap: 0; justify-content: space-around; }
+      .course-stat:not(:last-child)::after { display: none; }
+      .courses-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .courses-grid { grid-template-columns: 1fr; }
+      .courses-page { padding: 0 1rem 2rem; }
+      .grade-tabs { gap: 0.3rem; }
+      .grade-tab { font-size: 0.78rem; padding: 0.35rem 0.75rem; }
+      .course-card .card-top { gap: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="navbar-brand">
+        <div class="logo-icon">E</div>
+        EduTech AI
+      </a>
+      <div class="navbar-links">
+        <a href="index.html"><i class="fas fa-home"></i> Начало</a>
+        <a href="dashboard.html"><i class="fas fa-th-large"></i> Табло</a>
+        <a href="tutor.html"><i class="fas fa-robot"></i> AI Учител</a>
+        <a href="courses.html" class="active"><i class="fas fa-book"></i> Курсове</a>
+        <a href="quizzes.html"><i class="fas fa-brain"></i> Тестове</a>
+        <a href="leaderboard.html"><i class="fas fa-trophy"></i> Класация</a>
+      </div>
+      <div class="navbar-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <i class="fas fa-moon"></i>
+        </button>
+        <a href="profile.html" class="avatar" id="userAvatar">U</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="page-header">
+      <h1 class="animate-fade-in">Избери си <span class="gradient-text">Курс</span></h1>
+      <p class="animate-fade-in stagger-1">Запиши се за курс и следвай учебната програма.</p>
+    </div>
+
+    <div class="courses-page">
+      <div class="course-stats-bar animate-fade-in" id="courseStatsBar">
+        <div class="course-stat"><div class="course-stat-value" id="totalCourses">0</div><div class="course-stat-label">Налични курсове</div></div>
+        <div class="course-stat"><div class="course-stat-value" id="enrolledCourses">0</div><div class="course-stat-label">Записани</div></div>
+        <div class="course-stat"><div class="course-stat-value" id="completedPct">0%</div><div class="course-stat-label">Завършени</div></div>
+      </div>
+      <div class="grade-tabs animate-fade-in" id="gradeTabs"></div>
+      <div class="courses-grid animate-fade-in-up stagger-1" id="coursesGrid"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/quizzes.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const courseCatalog = {
+        1: { name: '1-ви клас', subjects: ['Български език', 'Математика', 'Околен свят', 'Музика'] },
+        2: { name: '2-ри клас', subjects: ['Български език', 'Математика', 'Човек и природа'] },
+        3: { name: '3-ти клас', subjects: ['Български език', 'Математика', 'Човек и общество'] },
+        4: { name: '4-ти клас', subjects: ['Български език', 'Математика', 'Музика'] },
+        5: { name: '5-ти клас', subjects: ['Български език', 'Математика', 'Английски език', 'История', 'География', 'Биология'] },
+        6: { name: '6-ти клас', subjects: ['Български език', 'Математика', 'Физика', 'Химия'] },
+        7: { name: '7-ми клас', subjects: ['Български език', 'Математика', 'История', 'География', 'Физика', 'Биология'] },
+        8: { name: '8-ми клас', subjects: ['Математика', 'Английски език', 'Физика', 'История', 'Биология', 'Химия'] },
+        9: { name: '9-ти клас', subjects: ['Математика', 'Физика', 'История'] },
+        10: { name: '10-ти клас', subjects: ['Математика', 'Биология', 'География', 'Физика'] },
+        11: { name: '11-ти клас', subjects: ['Математика', 'Физика', 'История', 'Химия'] },
+        12: { name: '12-ти клас', subjects: ['Математика', 'Физика', 'Български език', 'История', 'География'] },
+      };
+
+      const icons = {
+        'Български език': 'fa-book', 'Математика': 'fa-calculator', 'Английски език': 'fa-language',
+        'Околен свят': 'fa-globe', 'Човек и природа': 'fa-leaf', 'Човек и общество': 'fa-landmark',
+        'Музика': 'fa-music', 'История': 'fa-landmark', 'География': 'fa-globe',
+        'Биология': 'fa-dna', 'Физика': 'fa-atom', 'Химия': 'fa-flask',
+      };
+
+      const glowColors = {
+        'Български език': 'rgba(108,92,231,0.4)', 'Математика': 'rgba(116,185,255,0.4)',
+        'Английски език': 'rgba(0,206,201,0.4)', 'Околен свят': 'rgba(253,203,110,0.4)',
+        'Човек и природа': 'rgba(0,184,148,0.4)', 'Човек и общество': 'rgba(253,203,110,0.4)',
+        'Музика': 'rgba(253,121,168,0.4)', 'История': 'rgba(253,203,110,0.4)',
+        'География': 'rgba(0,184,148,0.4)', 'Биология': 'rgba(253,121,168,0.4)',
+        'Физика': 'rgba(0,206,201,0.4)', 'Химия': 'rgba(253,203,110,0.4)',
+      };
+
+      const colors = {
+        'Български език': 'rgba(108,92,231,0.15)', 'Математика': 'rgba(116,185,255,0.15)',
+        'Английски език': 'rgba(0,206,201,0.15)', 'Околен свят': 'rgba(253,203,110,0.15)',
+        'Човек и природа': 'rgba(0,184,148,0.15)', 'Човек и общество': 'rgba(253,203,110,0.15)',
+        'Музика': 'rgba(253,121,168,0.15)', 'История': 'rgba(253,203,110,0.15)',
+        'География': 'rgba(0,184,148,0.15)', 'Биология': 'rgba(253,121,168,0.15)',
+        'Физика': 'rgba(0,206,201,0.15)', 'Химия': 'rgba(253,203,110,0.15)',
+      };
+
+      const descs = {
+        'Български език': 'Правопис, граматика, четене с разбиране и литература.',
+        'Математика': 'Числа, уравнения, геометрия и логически задачи.',
+        'Английски език': 'Граматика, лексика, четене и превод на английски.',
+        'Околен свят': 'Природа, семейство, сезони и заобикалящия ни свят.',
+        'Човек и природа': 'Растения, животни, храна и здраве.',
+        'Човек и общество': 'Родина, традиции, история и култура.',
+        'Музика': 'Ноти, инструменти, песни и музикална култура.',
+        'История': 'Българска и световна история от древността до днес.',
+        'География': 'Земя, континенти, климат и икономическа география.',
+        'Биология': 'Клетка, организми, екология и човешкото тяло.',
+        'Физика': 'Сили, движение, енергия, светлина и електричество.',
+        'Химия': 'Атоми, молекули, реакции и органична химия.',
+      };
+
+      function getTopicCount(grade, subject) {
+        try {
+          const gradeData = window.Quizzes && window.Quizzes.curriculum && window.Quizzes.curriculum[grade];
+          const subj = gradeData && gradeData.subjects && gradeData.subjects[subject];
+          return subj && subj.topics ? subj.topics.length : 0;
+        } catch (e) { return 0; }
+      }
+
+      let currentGrade = 1;
+
+      function renderTabs() {
+        const container = document.getElementById('gradeTabs');
+        container.innerHTML = '';
+        for (let i = 1; i <= 12; i++) {
+          const btn = document.createElement('button');
+          btn.className = `grade-tab${i === currentGrade ? ' active' : ''}`;
+          btn.textContent = courseCatalog[i].name;
+          btn.addEventListener('click', () => {
+            currentGrade = i;
+            container.querySelectorAll('.grade-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderCourses();
+          });
+          container.appendChild(btn);
+        }
+      }
+
+      function renderCourses() {
+        const grid = document.getElementById('coursesGrid');
+        const gradeData = courseCatalog[currentGrade];
+        if (!gradeData) { grid.innerHTML = ''; return; }
+        grid.innerHTML = gradeData.subjects.map(s => {
+          const enrolled = window.DataStore && DataStore.isEnrolled(`${currentGrade}-${s}`);
+          const icon = icons[s] || 'fa-book';
+          const color = colors[s] || 'rgba(108,92,231,0.15)';
+          const glow = glowColors[s] || 'rgba(108,92,231,0.4)';
+          const desc = descs[s] || 'Учебен курс по предмета.';
+          const topics = getTopicCount(currentGrade, s);
+          return `
+            <div class="course-card" data-course-id="${currentGrade}-${s}">
+              <div class="card-glow" style="background:${glow};"></div>
+              <div class="card-top">
+                <div class="course-icon" style="background:${color};">
+                  <i class="fas ${icon}"></i>
+                </div>
+                <div class="card-title-group">
+                  <h3>${s}</h3>
+                  <div class="course-grade">${gradeData.name}</div>
+                </div>
+                ${enrolled ? '<span class="enrolled-badge"><i class="fas fa-check"></i> Записан</span>' : ''}
+              </div>
+              <div class="course-desc">${desc}</div>
+              <div class="course-actions">
+                ${enrolled
+                  ? `<button class="btn btn-unenroll" data-id="${currentGrade}-${s}"><i class="fas fa-times"></i> Отпиши</button>
+                     <a href="quizzes.html" class="btn-test"><i class="fas fa-brain"></i> Тестове</a>`
+                  : `<button class="btn-enroll" data-id="${currentGrade}-${s}" data-title="${s}" data-grade="${gradeData.name}"><i class="fas fa-plus"></i> Запиши се</button>`
+                }
+              </div>
+              ${topics ? `<div class="card-footer"><span><i class="fas fa-list"></i> ${topics} теми</span></div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.btn-enroll').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const title = btn.dataset.title;
+            const grade = btn.dataset.grade;
+            if (window.DataStore && DataStore.enrollCourse(id, title, grade)) {
+              if (window.App) App.toast(`Записа се в "${title}"`, 'success');
+              renderCourses();
+            } else {
+              if (window.App) App.toast('Вече си записан в този курс.', 'info');
+            }
+          });
+        });
+
+        grid.querySelectorAll('.btn-unenroll').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            if (window.DataStore) {
+              DataStore.unenrollCourse(id);
+              if (window.App) App.toast('Напусна курса.', 'info');
+              renderCourses();
+            }
+          });
+        });
+      }
+
+      function updateStats() {
+        const totalEl = document.getElementById('totalCourses');
+        const enrolledEl = document.getElementById('enrolledCourses');
+        const pctEl = document.getElementById('completedPct');
+        if (!totalEl) return;
+        let total = 0;
+        for (const g in courseCatalog) { total += courseCatalog[g].subjects.length; }
+        totalEl.textContent = total;
+        if (window.DataStore) {
+          const enrolled = DataStore.getCourses().length;
+          enrolledEl.textContent = enrolled;
+          const quizzes = DataStore.getQuizResults();
+          const done = quizzes.length ? Math.round(quizzes.filter(q => q.score / q.total >= 0.8).length / quizzes.length * 100) : 0;
+          pctEl.textContent = done + '%';
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderTabs();
+        renderCourses();
+        updateStats();
+      });
+    })();
+  </script>
+</body>
+</html>
